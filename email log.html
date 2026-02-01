@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Write to me</title>
+<style>
+:root{
+  --bg:#bfbfbf;
+  --panel:#d4d4d4;
+  --panel2:#c9c9c9;
+  --ink:#000;
+  --border-dark:#bfbfbf;
+  --border-light:#fff;
+  --accent:#0000aa;
+  --accent2:#000088;
+
+  --log-bg:#0b1b33;
+  --log-blue:#1a73e8;
+  --log-red:#ff4d4d;
+
+  --drawer:#bfbfbf; /* flat dark grey */
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.page{
+  padding: 14px;
+  padding-bottom: 72px;
+}
+.center{ max-width: 860px; margin: 0 auto; }
+.bevel{
+  border-top: 2px solid var(--border-light);
+  border-left: 2px solid var(--border-light);
+  border-right: 2px solid var(--border-dark);
+  border-bottom: 2px solid var(--border-dark);
+}
+.window{ background: var(--panel); padding: 0; }
+.titlebar{
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #fff;
+  padding: 6px 8px;
+  font-weight: bold;
+  font-style: italic;
+  letter-spacing: .2px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.titlebar .right{display:flex;gap:6px;}
+.tbBtn{
+  width: 18px;
+  height: 18px;
+  background: var(--panel2);
+  color:#000;
+  font-weight:bold;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  text-align:center;
+  cursor: default;
+}
+.content{ padding: 10px; }
+
+.grid{ width:100%; border-collapse: collapse; }
+.grid td{ padding: 6px; vertical-align: middle; }
+.label{ width: 78px; font-style: italic; }
+
+input, textarea{
+  width:100%;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  background: #f2f2f2;
+  color:#000;
+  padding: 6px;
+  outline: none;
+  border-top: 2px solid var(--border-dark);
+  border-left: 2px solid var(--border-dark);
+  border-right: 2px solid var(--border-light);
+  border-bottom: 2px solid var(--border-light);
+}
+textarea{
+  min-height: 220px;
+  resize: vertical;
+}
+
+.btnRow{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  padding-top: 8px;
+}
+.btn{
+  background: var(--panel2);
+  color:#000;
+  padding: 6px 12px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  cursor:pointer;
+  border-top: 2px solid var(--border-light);
+  border-left: 2px solid var(--border-light);
+  border-right: 2px solid var(--border-dark);
+  border-bottom: 2px solid var(--border-dark);
+}
+.btn:active{
+  border-top: 2px solid var(--border-dark);
+  border-left: 2px solid var(--border-dark);
+  border-right: 2px solid var(--border-light);
+  border-bottom: 2px solid var(--border-light);
+}
+.btn.primary{ background: #e6e6ff; }
+
+hr{
+  border:0;
+  height:2px;
+  background: var(--border-dark);
+  margin: 10px 0;
+}
+
+/* Secret bottom drawer */
+.drawer{
+  position: fixed;
+  left:0; right:0; bottom:0;
+  z-index:999;
+}
+.drawerBar{
+  height: 52px;
+  background: var(--drawer); /* flat dark grey (no gradient) */
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding: 0 12px;
+  border-top: 2px solid rgba(255,255,255,.20);
+}
+.count{
+  color:#fff;
+  font-family: Arial, sans-serif;
+  font-size:12px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.18);
+}
+.chev{
+  width:10px;height:10px;
+  border-right:2px solid #fff;
+  border-bottom:2px solid #fff;
+  transform:rotate(45deg);
+  margin-left:10px;
+  transition:transform .2s ease;
+}
+.drawerPanel{
+  max-height:0;
+  overflow:hidden;
+  background: var(--log-bg);
+  border-top: 2px solid rgba(255,255,255,.12);
+  transition:max-height .25s ease;
+}
+.drawer.open .drawerPanel{max-height:40vh;}
+.drawer.open .chev{transform:rotate(-135deg);}
+
+.log{
+  padding: 10px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  overflow:auto;
+  max-height:40vh;
+}
+.entry{ display:inline-flex; align-items:center; }
+.chip{
+  border:1px solid var(--log-blue);
+  background:rgba(26,115,232,.2);
+  color:#dbeaff;
+  padding:6px 8px;
+  border-radius: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+}
+.dt{
+  color: var(--log-red);
+  font-size: 12px;
+  font-family: "Courier New", Courier, monospace;
+  margin-left: 6px;
+  user-select:none;
+  white-space:nowrap;
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="center">
+      <div class="window bevel">
+        <div class="titlebar">
+          <div></div>
+          <div class="right">
+            <div class="tbBtn bevel">_</div>
+            <div class="tbBtn bevel">□</div>
+            <div class="tbBtn bevel">X</div>
+          </div>
+        </div>
+
+        <div class="content">
+          <table class="grid">
+            <tr><td class="label">From:</td><td><input id="from" autocomplete="off" /></td></tr>
+            <tr><td class="label">To:</td><td><input id="to" autocomplete="off" /></td></tr>
+            <tr><td class="label">Cc:</td><td><input id="cc" autocomplete="off" /></td></tr>
+            <tr><td class="label">Subject:</td><td><input id="subject" autocomplete="off" /></td></tr>
+          </table>
+
+          <hr />
+
+          <textarea id="body"></textarea>
+
+          <div class="btnRow">
+            <button class="btn" id="resetBtn" type="button">Reset</button>
+            <button class="btn primary" id="sendBtn" type="button">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="drawer">
+    <div class="drawerBar" id="drawerBar" role="button" tabindex="0" aria-expanded="false">
+      <span class="count" id="count">0</span>
+      <div class="chev" aria-hidden="true"></div>
+    </div>
+    <div class="drawerPanel">
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+<script>
+const els = {
+  from: document.getElementById("from"),
+  to: document.getElementById("to"),
+  cc: document.getElementById("cc"),
+  subject: document.getElementById("subject"),
+  body: document.getElementById("body"),
+  log: document.getElementById("log"),
+  count: document.getElementById("count"),
+  drawer: document.getElementById("drawer"),
+  drawerBar: document.getElementById("drawerBar"),
+  sendBtn: document.getElementById("sendBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+};
+
+const tokens = [];
+let lastTime = null;
+
+// Spacing model: gap = base + (delta_s * scale) px, clamped.
+const GAP_BASE_PX = 6;
+const GAP_SCALE_PX_PER_S = 80;
+const GAP_MAX_PX = 90;
+
+// Append-only body
+function moveCaretToEnd() {
+  const len = els.body.value.length;
+  els.body.setSelectionRange(len, len);
+}
+function forceEndFocus() {
+  els.body.focus({ preventScroll: true });
+  moveCaretToEnd();
+}
+els.body.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  forceEndFocus();
+});
+els.body.addEventListener("mouseup", (e) => {
+  e.preventDefault();
+  moveCaretToEnd();
+});
+els.body.addEventListener("focus", () => moveCaretToEnd());
+
+const NAV_KEYS = new Set([
+  "ArrowLeft","ArrowRight","ArrowUp","ArrowDown",
+  "Home","End","PageUp","PageDown"
+]);
+
+function keyLabel(e){
+  if (e.key === " ") return "space";
+  const k = e.key;
+
+  const specials = new Set([
+    "Shift","Backspace","Enter","Tab","Escape","CapsLock",
+    "ArrowLeft","ArrowRight","ArrowUp","ArrowDown",
+    "Delete","Home","End","PageUp","PageDown","Alt","Control","Meta"
+  ]);
+  if (specials.has(k)) return k.toLowerCase();
+
+  if (k.length === 1) {
+    // normalize punctuation names to match examples
+    if (k === ".") return "period";
+    if (k === ",") return "comma";
+    return k.toLowerCase();
+  }
+  return String(k).toLowerCase();
+}
+
+function gapFromDelta(dtSeconds){
+  if (dtSeconds === null || !Number.isFinite(dtSeconds)) return GAP_BASE_PX;
+  const g = GAP_BASE_PX + (dtSeconds * GAP_SCALE_PX_PER_S);
+  return Math.max(GAP_BASE_PX, Math.min(GAP_MAX_PX, g));
+}
+
+function appendEntry(key, dtSeconds){
+  const entry = document.createElement("span");
+  entry.className = "entry";
+
+  const chip = document.createElement("span");
+  chip.className = "chip";
+  chip.textContent = key;
+  entry.appendChild(chip);
+
+  if (dtSeconds !== null && Number.isFinite(dtSeconds)) {
+    const dt = document.createElement("span");
+    dt.className = "dt";
+    dt.textContent = `+${dtSeconds.toFixed(3)}s`;
+    entry.appendChild(dt);
+  }
+
+  entry.style.marginRight = gapFromDelta(dtSeconds) + "px";
+
+  els.log.appendChild(entry);
+  els.log.scrollTop = els.log.scrollHeight;
+}
+
+function toggleDrawer(){
+  els.drawer.classList.toggle("open");
+  els.drawerBar.setAttribute("aria-expanded", els.drawer.classList.contains("open") ? "true" : "false");
+}
+els.drawerBar.addEventListener("click", toggleDrawer);
+els.drawerBar.addEventListener("keydown", (e)=>{
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleDrawer(); }
+});
+
+function recordToken(key, now, dt){
+  tokens.push({
+    key,
+    t_ms: Math.round(now),
+    delta_s: dt === null ? null : Number(dt.toFixed(6))
+  });
+  appendEntry(key, dt);
+  els.count.textContent = String(tokens.length);
+}
+
+/**
+ * SHIFT handling (no "sticky" repeats):
+ * - Do NOT log the Shift key itself.
+ * - Instead, emit "shift" ONCE per Shift press, immediately before the first non-modifier key typed while Shift is down.
+ * - Reset once Shift is released.
+ */
+let shiftTokenEmittedForThisPress = false;
+els.body.addEventListener("keyup", (e) => {
+  if (e.key === "Shift") {
+    shiftTokenEmittedForThisPress = false;
+  }
+});
+
+function shouldEmitShift(e){
+  if (!e.shiftKey) return false;                 // shift not affecting this keystroke
+  if (e.key === "Shift") return false;           // don't emit on shift itself
+  if (shiftTokenEmittedForThisPress) return false;
+  // If the key is a modifier-only action, don't emit shift token.
+  const modifierKeys = new Set(["Alt","Control","Meta","CapsLock","Tab","Escape"]);
+  if (modifierKeys.has(e.key)) return false;
+  return true;
+}
+
+els.body.addEventListener("keydown", (e) => {
+  // navigation prevention
+  if (NAV_KEYS.has(e.key)) {
+    e.preventDefault();
+    moveCaretToEnd();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && (e.key === "a" || e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault();
+    moveCaretToEnd();
+    return;
+  }
+
+  // keep caret pinned
+  moveCaretToEnd();
+
+  const now = performance.now();
+  const dt = (lastTime === null) ? null : (now - lastTime) / 1000;
+  lastTime = now;
+
+  // Shift token emission (once per Shift press, only when used)
+  if (shouldEmitShift(e)) {
+    shiftTokenEmittedForThisPress = true;
+    recordToken("shift", now, dt);
+    // For the actual character key, set dt=0 so spacing isn't doubled by shift token.
+    // (Still logs timing in the JSON via delta_s on the shift token.)
+    recordToken(keyLabel(e), now, 0);
+  } else {
+    // If the key itself is Shift, ignore it to avoid repeated "shift shift shift"
+    if (e.key === "Shift") {
+      // do not record; also do not change caret behavior
+      return;
+    }
+    recordToken(keyLabel(e), now, dt);
+  }
+
+  queueMicrotask(moveCaretToEnd);
+});
+
+els.body.addEventListener("paste", () => {
+  moveCaretToEnd();
+
+  const now = performance.now();
+  const dt = (lastTime === null) ? null : (now - lastTime) / 1000;
+  lastTime = now;
+
+  recordToken("paste", now, dt);
+  queueMicrotask(moveCaretToEnd);
+});
+
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+
+els.sendBtn.addEventListener("click", () => {
+  const payload = {
+    created_at: new Date().toISOString(),
+    from: els.from.value,
+    to: els.to.value,
+    cc: els.cc.value,
+    subject: els.subject.value,
+    body: els.body.value,
+    keystrokes: tokens,
+    spacing_model: {
+      gap_base_px: GAP_BASE_PX,
+      gap_scale_px_per_s: GAP_SCALE_PX_PER_S,
+      gap_max_px: GAP_MAX_PX
+    },
+    caret_policy: "append-only (click and navigation keys force caret to end)",
+    shift_policy: "emit 'shift' once per press, only when used (before first affected key)"
+  };
+
+  // 1) Download JSON (existing behavior)
+  downloadJSON(payload, "email_capture_" + Date.now() + ".json");
+
+  // 2) Open mailto with JSON in body
+  const jsonText = JSON.stringify(payload, null, 2);
+  // Fallback: copy JSON to clipboard in case mail client drops body
+if (navigator.clipboard && navigator.clipboard.writeText) {
+  navigator.clipboard.writeText(jsonText).catch(() => {});
+}
+
+
+  const mailto =
+  `mailto:${encodeURIComponent("alexiaasgari@gmail.com")}` +
+    `?cc=${encodeURIComponent(els.cc.value || "")}` +
+    `&subject=${encodeURIComponent(els.subject.value || "Email Capture")}` +
+    `&body=${encodeURIComponent(jsonText)}`;
+
+  setTimeout(() => {
+  window.location.href = mailto;
+}, 100);
+
+});
+
+
+els.resetBtn.addEventListener("click", () => {
+  els.from.value = "";
+  els.to.value = "";
+  els.cc.value = "";
+  els.subject.value = "";
+  els.body.value = "";
+
+  tokens.length = 0;
+  lastTime = null;
+  shiftTokenEmittedForThisPress = false;
+  els.log.innerHTML = "";
+  els.count.textContent = "0";
+});
+</script>
+</body>
+</html>
